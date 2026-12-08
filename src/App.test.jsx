@@ -31,7 +31,7 @@ describe('App', () => {
     mockApi({ 'api/signups': [200, { count: 0 }] });
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/into an actual day/);
-    for (const name of ['Small steps, real progress', 'How it works', 'Try it now', 'Questions']) {
+    for (const name of ['Small steps, real progress', 'How it works', 'Try it now', 'Pricing', 'Questions']) {
       expect(screen.getByRole('heading', { name })).toBeTruthy();
     }
     expect(screen.getByRole('link', { name: 'Try it' }).getAttribute('href')).toBe('#try');
@@ -40,6 +40,18 @@ describe('App', () => {
     expect(screen.getByText(/Made for procrastinators/).textContent).toContain(
       String(new Date().getFullYear())
     );
+  });
+
+  it('shows the three pricing plans above the FAQ', () => {
+    mockApi({ 'api/signups': [200, { count: 0 }] });
+    render(<App />);
+    const pricing = screen.getByRole('heading', { name: 'Pricing' });
+    const faq = screen.getByRole('heading', { name: 'Questions' });
+    expect(pricing.compareDocumentPosition(faq) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const name of ['Free', 'Pro', 'Team']) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
+    }
+    expect(screen.getByRole('link', { name: 'Join for Pro' }).getAttribute('href')).toBe('#signup');
   });
 
   it('shows how many people have signed up', async () => {
